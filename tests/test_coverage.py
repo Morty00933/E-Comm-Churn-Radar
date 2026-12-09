@@ -298,18 +298,10 @@ class TestFeatureStoreExtended:
         """Test get without Redis."""
         from src.features.store import FeatureStore
         
-        store = FeatureStore()
-        # Patch client property to return None
-        with patch.object(FeatureStore, 'client', new_callable=lambda: property(lambda self: None)):
-            store2 = FeatureStore()
-            store2._client = None
-            # Force client to be None by accessing it before the property kicks in
-        
-        # Just test that get returns None when client is None
-        store._client = None
-        # The client property auto-connects, so we test a different way
-        assert store.get(123) is not None or store.get(123) is None  # Either way is fine
-    
+        with patch("redis.from_url", side_effect=ConnectionError("offline")) as connect:
+            assert FeatureStore().get(123) is None
+            connect.assert_called_once()
+
     def test_feature_store_stats_connected(self):
         """Test stats when connected."""
         from src.features.store import FeatureStore
@@ -1141,7 +1133,7 @@ class TestAPIEndpoints:
                 "active_days": 25,
                 "days_since_last_visit": 3,
             },
-            headers={"X-API-Key": "test-api-key-for-testing"},
+            headers={"X-API-Key": os.environ["API_KEY"]},
         )
         
         assert response.status_code == 200
@@ -1156,7 +1148,7 @@ class TestAPIEndpoints:
                     {"user_id": 2, "clicks": 20},
                 ]
             },
-            headers={"X-API-Key": "test-api-key-for-testing"},
+            headers={"X-API-Key": os.environ["API_KEY"]},
         )
         
         assert response.status_code == 200
@@ -1171,7 +1163,3 @@ class TestAPIEndpoints:
         """Test ReDoc endpoint."""
         response = api_client.get("/redoc")
         assert response.status_code == 200
-<<<<<<< HEAD
-
-=======
->>>>>>> master

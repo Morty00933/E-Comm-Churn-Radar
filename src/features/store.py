@@ -42,9 +42,9 @@ class FeatureStore:
                 import redis
                 self._client = redis.from_url(self.redis_url, decode_responses=True)
                 self._client.ping()
-                logger.info(f"Connected to Redis: {self.redis_url}")
+                logger.info("Connected to Redis")
             except Exception as e:
-                logger.warning(f"Redis connection failed: {e}")
+                logger.warning("Redis connection failed (%s)", type(e).__name__)
                 self._client = None
         return self._client
     

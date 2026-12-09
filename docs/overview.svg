@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 480" width="860" height="480" font-family="Arial, sans-serif">
+<title>Пример выбора порога оттока</title>
+<rect x="0" y="0" width="860" height="480" rx="0" fill="#e2e9f4"/>
+<rect x="42" y="40" width="776" height="400" rx="18" fill="#fff"/>
+<text x="78" y="97" font-size="31" fill="#122644" font-weight="700">Риск оттока</text>
+<text x="548" y="95" font-size="20" fill="#5d7087" font-weight="500">Пример классификации</text>
+<path d="M78 129L782 129" stroke="#d9e3ee" stroke-width="2" />
+<text x="80" y="191" font-size="23" fill="#203650" font-weight="500">Клиент A</text>
+<rect x="230" y="169" width="440" height="26" rx="6" fill="#edf1f8"/>
+<rect x="230" y="169" width="343.2" height="26" rx="6" fill="#285ccd"/>
+<text x="704" y="191" font-size="25" fill="#285ccd" font-weight="700">78%</text>
+<text x="80" y="260" font-size="23" fill="#203650" font-weight="500">Клиент B</text>
+<rect x="230" y="238" width="440" height="26" rx="6" fill="#edf1f8"/>
+<rect x="230" y="238" width="220.0" height="26" rx="6" fill="#285ccd"/>
+<text x="704" y="260" font-size="25" fill="#285ccd" font-weight="700">50%</text>
+<text x="80" y="329" font-size="23" fill="#203650" font-weight="500">Клиент C</text>
+<rect x="230" y="307" width="440" height="26" rx="6" fill="#edf1f8"/>
+<rect x="230" y="307" width="105.6" height="26" rx="6" fill="#93a7bd"/>
+<text x="704" y="329" font-size="25" fill="#93a7bd" font-weight="700">24%</text>
+<path d="M450 144L450 356" stroke="#10766e" stroke-width="3" stroke-dasharray="6 5"/>
+<text x="231" y="397" font-size="24" fill="#10766e" font-weight="600">Порог 50% включительно</text>
+</svg>

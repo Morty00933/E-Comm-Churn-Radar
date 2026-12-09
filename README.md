@@ -1,11 +1,21 @@
 # Churn Radar
 
-**Production-Ready ML Platform for Customer Churn Prediction**
+Predict which customers may stop buying and inspect how a decision threshold changes the list. The chart below is an illustration, not a measured result.
+
+![Example of a 50 percent classification threshold](docs/overview.svg)
+
+[Training and metrics](src/models/trainer.py) · [Threshold tests](tests/test_threshold_boundary.py)
+
+The trainer reports F1, precision and recall at 0.50. It separately searches thresholds from 0.10 to 0.85 in steps of 0.05 on validation data. A score equal to the threshold is positive. Both classes must be present to compute ROC AUC. Use a separate test set to assess the selected threshold.
+
+The training script saves outlier limits with the model. Validation, API calls and batch inference reuse these limits so the same customer gets the same features alone or in a batch. Retrain older artifacts to include the limits.
+
+After installing the dependencies, run `python -m unittest discover -s tests -p test_threshold_boundary.py` to check the boundary without starting the services.
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-green.svg)](https://fastapi.tiangolo.com/)
 [![MLflow](https://img.shields.io/badge/MLflow-2.18+-orange.svg)](https://mlflow.org/)
-[![CI](https://github.com/yourname/churn-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/yourname/churn-radar/actions)
+[![CI](https://github.com/Morty00933/E-Comm-Churn-Radar/actions/workflows/ci.yml/badge.svg)](https://github.com/Morty00933/E-Comm-Churn-Radar/actions)
 
 ## Features
 
@@ -25,8 +35,8 @@
 ## Quick Start
 
 ```bash
-git clone https://github.com/yourname/churn-radar.git
-cd churn-radar
+git clone https://github.com/Morty00933/E-Comm-Churn-Radar.git
+cd E-Comm-Churn-Radar
 
 # Build and start all services
 make dev

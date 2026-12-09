@@ -208,7 +208,7 @@ async def explain(
     Returns top contributing features for each prediction.
     """
     import pandas as pd
-    from src.features.build_features import prepare_features
+    from src.features.build_features import model_features
     from src.models.explainer import ModelExplainer, generate_explanation_text
     from .predictor import load_model, get_feature_columns
     
@@ -224,9 +224,9 @@ async def explain(
         
         # Prepare features
         df = pd.DataFrame(records)
-        df = prepare_features(df)
         
         model = load_model()
+        df = model_features(df, model)
         feature_cols = get_feature_columns()
         available_cols = [c for c in feature_cols if c in df.columns]
 
@@ -252,10 +252,7 @@ async def explain(
             if isinstance(probas, pd.DataFrame):
                 probas = probas.iloc[:, 0].values
         
-<<<<<<< HEAD
-=======
         # Get explanations (async — не блокирует event loop)
->>>>>>> master
         explanations = await explainer.explain_async(df[available_cols], top_k=top_k)
         
         # Build response
@@ -289,7 +286,7 @@ async def feature_importance(
     from pathlib import Path
     from .predictor import load_model, get_feature_columns
     from src.models.explainer import ModelExplainer
-    from src.features.build_features import prepare_features
+    from src.features.build_features import model_features
     
     try:
         model = load_model()
@@ -314,7 +311,7 @@ async def feature_importance(
         train_path = Path("data/train.csv")
         if train_path.exists():
             train_df = pd.read_csv(train_path)
-            train_df = prepare_features(train_df)
+            train_df = model_features(train_df, model)
             
             available_cols = [c for c in feature_cols if c in train_df.columns]
             background = train_df[available_cols].head(100)

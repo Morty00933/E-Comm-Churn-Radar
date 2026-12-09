@@ -192,6 +192,11 @@ class Trainer:
     ) -> TrainingResult:
         start_time = time.time()
         
+        if (X_val is None) != (y_val is None):
+            raise ValueError("Provide both validation features and labels")
+        for name, labels in (("train", y_train), ("validation", y_val)):
+            if labels is not None and set(labels) != {0, 1}:
+                raise ValueError(f"{name} requires both binary classes for ROC AUC")
         self._feature_names = list(X_train.columns)
         
         params = {**self.algo.get_default_params(), **self.user_params}
@@ -260,7 +265,8 @@ class Trainer:
         best_threshold = 0.5
         best_f1 = 0
         
-        for threshold in np.arange(0.1, 0.9, 0.05):
+        for percent in range(10, 90, 5):
+            threshold = percent / 100
             pred = (proba >= threshold).astype(int)
             f1 = f1_score(y_true, pred)
             if f1 > best_f1:

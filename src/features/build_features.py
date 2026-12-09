@@ -52,6 +52,7 @@ def prepare_features(
     df: pd.DataFrame,
     clip_quantile: float = 0.99,
     add_derived: bool = True,
+    clip_limits: Optional[dict[str, float]] = None,
 ) -> pd.DataFrame:
     result = df.copy()
     
@@ -60,7 +61,12 @@ def prepare_features(
             result[col] = 0
     
     result = result.fillna(0)
-    result = clip_outliers(result, quantile=clip_quantile)
+    if clip_limits is None:
+        result = clip_outliers(result, quantile=clip_quantile)
+    else:
+        for name, upper in clip_limits.items():
+            if name in result:
+                result[name] = result[name].clip(upper=upper)
     
     if add_derived:
         result = add_derived_features(result)
@@ -87,3 +93,9 @@ def split_xy(
 def get_feature_names(df: pd.DataFrame, exclude: Optional[List[str]] = None) -> List[str]:
     exclude = exclude or ["user_id", "churn"]
     return [c for c in df.columns if c not in exclude]
+
+
+def model_features(df: pd.DataFrame, model: object) -> pd.DataFrame:
+    """Never estimate quantiles from other customers in the same request."""
+    limits = getattr(model, "churn_clip_limits_", {})
+    return prepare_features(df, clip_limits=limits if isinstance(limits, dict) else {})

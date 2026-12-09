@@ -135,7 +135,7 @@ def predict_customers(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     if not records:
         raise ValueError("Empty records list")
     
-    from src.features.build_features import prepare_features
+    from src.features.build_features import model_features
     
     model = load_model()
     model_version = get_model_version()
@@ -148,7 +148,7 @@ def predict_customers(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             df[col] = 0
     
     # Add derived features (model expects 14 features)
-    df = prepare_features(df)
+    df = model_features(df, model)
     
     # Get all feature columns the model expects
     feature_cols = get_feature_columns()

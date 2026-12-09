@@ -230,15 +230,13 @@ class TestFeatureStore:
     def test_feature_store_without_redis(self):
         from src.features.store import FeatureStore
         
-        store = FeatureStore(redis_url="redis://nonexistent:6379")
-        
-        # Should handle missing Redis gracefully
-        result = store.get(user_id=1)
-        assert result is None
-        
-        success = store.set(user_id=1, features={"clicks": 10})
-        assert not success
-    
+        with patch("redis.from_url") as connect:
+            connect.return_value.ping.side_effect = ConnectionError("offline")
+            store = FeatureStore()
+            assert store.get(user_id=1) is None
+            assert not store.set(user_id=1, features={"clicks": 10})
+            connect.return_value.set.assert_not_called()
+
     def test_make_key(self):
         from src.features.store import FeatureStore
         

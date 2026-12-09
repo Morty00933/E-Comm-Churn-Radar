@@ -41,7 +41,18 @@ def sample_batch_data(sample_customer_data):
 
 
 @pytest.fixture
-def api_client():
+def api_client(monkeypatch, tmp_path, sample_features_df):
+    from sklearn.ensemble import RandomForestClassifier
+    from src.api import predictor
+    from src.features.build_features import prepare_features
+
+    # Exercise the real prediction path without contacting a live registry.
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", tmp_path.as_uri())
+    features = prepare_features(sample_features_df)[predictor.get_feature_columns()]
+    model = RandomForestClassifier(n_estimators=5, random_state=42)
+    model.fit(features, sample_features_df["churn"])
+    monkeypatch.setattr(predictor, "load_model", lambda: model)
+    monkeypatch.setattr(predictor, "get_model_version", lambda: "test")
     from fastapi.testclient import TestClient
     from src.api.app import app
     

@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-os.environ.setdefault("ENVIRONMENT", "test")
+os.environ.setdefault("ENVIRONMENT", "development")
 os.environ.setdefault("RATE_LIMIT_ENABLED", "0")
 os.environ.setdefault("API_KEY", "test-api-key-for-testing")
 
@@ -91,7 +91,7 @@ def e2e_client(trained_artifacts):
 
     os.environ["LOCAL_MODEL_PATH"] = str(trained_artifacts["model_dir"] / "model.pkl")
     # File-based URI makes get_model_version() fail fast (empty registry, no network)
-    os.environ["MLFLOW_TRACKING_URI"] = "file:///tmp/e2e_test_mlflow"
+    os.environ["MLFLOW_TRACKING_URI"] = (trained_artifacts["model_dir"] / "registry").as_uri()
 
     patcher = patch.object(predictor_mod, "get_feature_columns", return_value=feature_cols)
     patcher.start()
@@ -177,7 +177,7 @@ class TestTrainingPipeline:
 # TestAPIPipeline
 # ---------------------------------------------------------------------------
 
-HEADERS = {"X-API-Key": "test-api-key-for-testing"}
+HEADERS = {"X-API-Key": os.environ["API_KEY"]}
 CUSTOMER = {
     "user_id": 1, "clicks": 50, "purchases": 3,
     "avg_session_time": 12.5, "active_days": 20,
@@ -239,7 +239,7 @@ class TestModelCache:
         import src.api.predictor as predictor_mod
 
         os.environ["LOCAL_MODEL_PATH"] = str(trained_artifacts["model_dir"] / "model.pkl")
-        os.environ["MLFLOW_TRACKING_URI"] = "file:///tmp/e2e_test_mlflow"
+        os.environ["MLFLOW_TRACKING_URI"] = (trained_artifacts["model_dir"] / "registry").as_uri()
         predictor_mod.clear_model_cache()
         assert len(predictor_mod._model_cache) == 0
 
@@ -247,7 +247,7 @@ class TestModelCache:
         import src.api.predictor as predictor_mod
 
         os.environ["LOCAL_MODEL_PATH"] = str(trained_artifacts["model_dir"] / "model.pkl")
-        os.environ["MLFLOW_TRACKING_URI"] = "file:///tmp/e2e_test_mlflow"
+        os.environ["MLFLOW_TRACKING_URI"] = (trained_artifacts["model_dir"] / "registry").as_uri()
         predictor_mod.clear_model_cache()
         model = predictor_mod.load_model()
         assert model is not None and hasattr(model, "predict")
@@ -256,7 +256,7 @@ class TestModelCache:
         import src.api.predictor as predictor_mod
 
         os.environ["LOCAL_MODEL_PATH"] = str(trained_artifacts["model_dir"] / "model.pkl")
-        os.environ["MLFLOW_TRACKING_URI"] = "file:///tmp/e2e_test_mlflow"
+        os.environ["MLFLOW_TRACKING_URI"] = (trained_artifacts["model_dir"] / "registry").as_uri()
         predictor_mod.clear_model_cache()
         predictor_mod.load_model()
         assert len(predictor_mod._model_cache) == 1
@@ -265,7 +265,7 @@ class TestModelCache:
         import src.api.predictor as predictor_mod
 
         monkeypatch.setenv("LOCAL_MODEL_PATH", str(trained_artifacts["model_dir"] / "model.pkl"))
-        monkeypatch.setenv("MLFLOW_TRACKING_URI", "file:///tmp/e2e_test_mlflow")
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", (trained_artifacts["model_dir"] / "registry").as_uri())
         monkeypatch.setattr(predictor_mod, "MODEL_CACHE_TTL", 1)
 
         predictor_mod.clear_model_cache()

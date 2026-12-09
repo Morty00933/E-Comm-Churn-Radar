@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from src.common.logging import get_logger
+from src.features.build_features import model_features
 
 logger = get_logger(__name__)
 
@@ -113,7 +114,7 @@ class BatchPredictor:
     ) -> pd.DataFrame:
         """Process a single chunk."""
         # Prepare features
-        X = chunk[self.feature_columns].fillna(0)
+        X = model_features(chunk, self.model)[self.feature_columns].fillna(0)
         
         # Predict
         probas = self.model.predict_proba(X)[:, 1]
@@ -247,7 +248,7 @@ class StreamingPredictor:
         first_chunk = True
         
         for chunk in pd.read_csv(input_path, chunksize=self.batch_size):
-            X = chunk[self.feature_columns].fillna(0)
+            X = model_features(chunk, self.model)[self.feature_columns].fillna(0)
             
             probas = self.model.predict_proba(X)[:, 1]
             labels = (probas >= 0.5).astype(int)

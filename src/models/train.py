@@ -46,9 +46,13 @@ def train_model(
         test_df = pd.read_csv(test_path)
     
     clip_q = cfg.get("features", {}).get("clip_quantile", 0.99)
-    train_df = prepare_features(train_df, clip_quantile=clip_q)
+    numeric = train_df.select_dtypes(include="number").drop(
+        columns=["user_id", "churn"], errors="ignore"
+    )
+    limits = numeric.fillna(0).quantile(clip_q).to_dict()
+    train_df = prepare_features(train_df, clip_limits=limits)
     if test_df is not None:
-        test_df = prepare_features(test_df, clip_quantile=clip_q)
+        test_df = prepare_features(test_df, clip_limits=limits)
     
     X_train, y_train = split_xy(train_df)
     
@@ -74,6 +78,7 @@ def train_model(
     
     logger.info(f"Training with algorithm: {trainer.algo.name}")
     result = trainer.train(X_train, y_train, X_val, y_val)
+    result.model.churn_clip_limits_ = limits
     
     logger.info(f"Training complete in {result.training_time_sec:.1f}s")
     logger.info(f"Train ROC-AUC: {result.metrics.get('train_roc_auc', 0):.4f}")
